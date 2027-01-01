@@ -1,10 +1,10 @@
-name: Публикация демо «Лисс»
+name: Переадресация на новый сайт «Лисс»
 
 on:
   push:
     branches: [master]
     paths:
-      - 'demo/**'
+      - 'redirect/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -28,15 +28,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check demo
-        run: |
-          test -s demo/index.html
-          for script in demo/*.js; do
-            node --check "$script"
-          done
+      - name: Check redirect
+        run: grep -Fq 'url=https://tolltech.github.io/liss/' redirect/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: demo/
+          path: redirect/
       - id: deployment
         uses: actions/deploy-pages@v4
