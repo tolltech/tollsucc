@@ -148,7 +148,7 @@ function about() {
     <div class="buttons">${button('tour','Мастер настройки','btn primary')}${button('help','Как это работает')}</div>
     <hr><h3>Установка и обновления</h3>
     <p>Здесь можно примерить обновление приложения. Сайт ничего не устанавливает. Чтобы показать демо друзьям, отправьте им адрес страницы.</p>
-    <div class="buttons">${button('share',icon('share-2',17)+'Поделиться tollsucc')}
+    <div class="buttons">${button('share',icon('share-2',17)+'Поделиться ссылкой')}
       ${button('updates',icon('refresh-cw',17)+'Проверить обновления')}</div>
     <hr>${button('reset', icon('rotate-ccw',16)+'Сбросить демо','text')}</section>`;
 }
@@ -222,7 +222,7 @@ function settingAction(action, key) {
       toast('Снимок обновлён · ' + calendarSources[c.source]);
       break;
     case 'share':
-      return modal('Поделиться tollsucc', `<p>Публичная ссылка на демо без данных профиля. Выделите адрес, чтобы скопировать его.</p>
+      return modal('Поделиться ссылкой', `<p>Отправьте друзьям ссылку на демо «Лисс». В ней нет данных профиля. Выделите адрес, чтобы скопировать его.</p>
         <div class="callout address">https://tolltech.github.io/tollsucc/</div>`,button('close','Готово','btn primary'));
     case 'updates':
       return state.updated ? modal('Обновлений нет','<p>Вы используете последнюю версию демо.</p>',button('close','Готово')) :

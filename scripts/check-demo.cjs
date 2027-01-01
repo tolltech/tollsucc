@@ -44,6 +44,9 @@ async function check(browser) {
   async function start() {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.title(), 'На проверке · Лисс · Демо');
+    await expect('Лисс', 'aside .logo');
+    assert(await page.locator('aside .logo img').evaluate(img => img.naturalWidth > 0));
     assert.equal(await page.locator('.item').count(), 5);
     assert.ok(requests.every(([method, path]) => method === 'GET' && path.startsWith(url)));
     requests.length = 0;
@@ -56,23 +59,29 @@ async function check(browser) {
     const background = () => root.evaluate(el => getComputedStyle(el).backgroundColor);
     const action = () => page.locator('[data-do="add"]').evaluate(el => getComputedStyle(el).backgroundColor);
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    assert.equal(await root.getAttribute('data-scheme'), 'orange');
+    assert.equal(await action(), 'rgb(252, 118, 48)');
     const light = await background();
     await page.emulateMedia({ colorScheme: 'dark' });
     const dark = await background();
     assert.notEqual(dark, light);
     await open.click();
+    await expect('Рыжая', '[data-do="scheme"][aria-pressed="true"]');
+    let active = 'orange';
     for (const theme of ['system', 'dark', 'light']) {
       await click('theme', theme);
+      assert.equal(await root.getAttribute('data-scheme'), active);
       const colorSet = new Set();
-      for (const scheme of ['mint', 'blue', 'violet']) {
+      for (const scheme of ['orange', 'mint', 'blue', 'violet']) {
         await click('scheme', scheme);
+        active = scheme;
         assert.equal(await root.getAttribute('data-scheme'), scheme);
         assert.equal(await background(), theme === 'light' ? light : dark);
         colorSet.add(await action());
       }
-      assert.equal(colorSet.size, 3);
+      assert.equal(colorSet.size, 4);
     }
-    assert.equal(await second.locator('html').getAttribute('data-scheme'), 'mint');
+    assert.equal(await second.locator('html').getAttribute('data-scheme'), 'orange');
     await page.getByRole('button', { name: 'Светлая', exact: true }).focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
@@ -84,7 +93,7 @@ async function check(browser) {
     await click('collapse');
     assert.equal(await panel.getAttribute('aria-expanded'), 'true');
     await click('reset');
-    assert.equal(await root.getAttribute('data-scheme'), 'mint');
+    assert.equal(await root.getAttribute('data-scheme'), 'orange');
     await click('hide');
   }
 
@@ -104,7 +113,7 @@ async function check(browser) {
     const target = new URL(href);
     assert.equal(target.protocol, 'mailto:');
     assert.equal(target.pathname, 'alexandrovpe@gmail.com');
-    assert.deepEqual([...target.searchParams], [['subject', 'Отзыв о tollsucc']]);
+    assert.deepEqual([...target.searchParams], [['subject', 'Отзыв о приложении «Лисс»']]);
     await click('close');
   }
 
@@ -259,7 +268,9 @@ async function check(browser) {
   await expect('12:00 – 12:30');
   await click('disconnect', 'calendar');
   await click('go', 'about');
+  await expect('Поделиться ссылкой', '[data-do="share"]');
   await click('share');
+  await expect('https://tolltech.github.io/tollsucc/', 'dialog .address');
   await click('close');
   await click('updates');
   await click('update');
@@ -292,7 +303,7 @@ async function check(browser) {
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'system');
-  assert.equal(await page.locator('html').getAttribute('data-scheme'), 'mint');
+  assert.equal(await page.locator('html').getAttribute('data-scheme'), 'orange');
   assert.equal(await page.locator('.item').count(), 5);
   requests.length = 0;
   for (const width of [1440, 1280, 1171, 1101, 1050, 821, 820, 736, 621, 431, 390, 360, 320, 375]) {

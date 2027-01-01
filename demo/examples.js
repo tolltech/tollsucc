@@ -83,7 +83,7 @@ function initialState() {
     });
   }
   return {
-    theme: 'system', scheme: 'mint', collapsed: false,
+    theme: 'system', scheme: 'orange', collapsed: false,
     modelIds: [1, 2, 3, 4], modelFilter: 'all', preferred: 1,
     page: 'review', filter: 'all', sort: 'new', current: 'draft', detail: false,
     queue: examples.map(item => ({ ...item, project: 0, edited: false })),

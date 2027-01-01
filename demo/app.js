@@ -48,7 +48,7 @@ function navigate(page) {
   window.scrollTo(0, 0);
 }
 function logo() {
-  return '<span class="logo"><img src="assets/logo.svg" alt="" width="36" height="36">tollsucc</span>';
+  return '<span class="logo"><img src="assets/logo.svg" alt="" width="38" height="38">Лисс</span>';
 }
 function navigation() {
   function nav(key) {
@@ -103,17 +103,17 @@ function appearance() {
     </div>`;
   modal('Оформление',`
     ${group('theme','Тема',{light:'Светлая',system:'Системная',dark:'Тёмная'})}
-    ${group('scheme','Цветовая схема',{mint:'Мятная',blue:'Синяя',violet:'Фиолетовая'})}
+    ${group('scheme','Цветовая схема',{orange:'Рыжая',mint:'Мятная',blue:'Синяя',violet:'Фиолетовая'})}
     <p>Системная тема следует настройкам устройства. В демо выбор действует до перезагрузки страницы.</p>`,
     button('close','Готово','btn primary'));
 }
 function feedback() {
   const email = 'alexandrovpe@gmail.com';
   modal('Обратная связь',`
-    <p>Расскажите, чего вам не хватило в tollsucc или с какой проблемой вы столкнулись.</p>
+    <p>Расскажите, чего вам не хватило в приложении «Лисс» или с какой проблемой вы столкнулись.</p>
     <div class="address callout">${email}</div>
     <p>Откроется почтовое приложение с адресом и темой. Переписка, задачи и настройки не прикладываются. Вы сами пишете и отправляете письмо.</p>`,
-    button('close','Закрыть') + `<a class="btn primary" href="mailto:${email}?subject=${encodeURIComponent('Отзыв о tollsucc')}">Написать письмо ${icon('arrow-up-right',17)}</a>`);
+    button('close','Закрыть') + `<a class="btn primary" href="mailto:${email}?subject=${encodeURIComponent('Отзыв о приложении «Лисс»')}">Написать письмо ${icon('arrow-up-right',17)}</a>`);
 }
 function dayLabel(day) {
   return ({ 0: 'Без срока', 11: 'Сегодня', 12: 'Завтра' })[day] || day + ' января';
@@ -278,7 +278,7 @@ function recordModal(id) {
 function render() {
   const views = { review, history: historyView, connections, rules, calendar, about, models: modelList };
   setAppearance();
-  document.title = pages[state.page][0] + ' · tollsucc · Демо';
+  document.title = pages[state.page][0] + ' · Лисс · Демо';
   app.innerHTML = `<aside><div class="row brand-row">${logo()}
       ${button('collapse','','round','','aria-keyshortcuts="Control+b"')}
       </div>${navigation()}</aside>
@@ -288,7 +288,7 @@ function render() {
   syncPanel();
 }
 function help() {
-  modal('Как работает tollsucc', `<p>tollsucc находит ваши обещания в переписке и предлагает задачи для Todoist.</p>
+  modal('Как работает Лисс', `<p>Лисс находит ваши обещания в переписке и предлагает задачи для Todoist.</p>
     <ol class="guide"><li><strong>Выберите предложение</strong>Сверьте задачу с сообщениями. Например, Анна попросила прислать черновик на день раньше.</li>
     <li><strong>Проверьте срок и проект</strong>Нажмите «Изменить», чтобы выбрать другой вариант.</li>
     <li><strong>Добавьте или отклоните</strong>Результат появится в «Истории». Там можно отменить решение.</li></ol>

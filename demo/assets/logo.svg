@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <defs>
-    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#00bea2"/><stop offset="1" stop-color="#006557"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#a)"/>
-  <path d="M9.5 13.5h11.3" stroke="#fff" opacity=".72" stroke-width="3.6" stroke-linecap="round"/>
-  <path d="m9.5 21 6.4 6.3L30.5 13" stroke="white" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Лисс</title>
+  <path fill="#FC7630" d="M4 5Q4 1 8 3L24 14Q32 12 40 14L56 3Q60 1 60 5L57 29L63 40L38 59Q32 64 26 59L1 40L7 29Z"/>
+  <path fill="#65182C" d="M10 11L20 18L12 25ZM54 11L44 18L52 25Z"/>
+  <path fill="#FFC293" d="M1 40L7 29L20 40ZM63 40L57 29L44 40Z"/>
+  <path fill="#FFF2DB" d="M1 40Q18 32 32 49Q46 32 63 40L38 59Q32 64 26 59Z"/>
+  <path fill="#65182C" d="M26 50Q26 48 29 48H35Q38 48 38 50Q38 52 33.5 55.5Q32 56.5 30.5 55.5Q26 52 26 50Z"/>
+  <path stroke="#451626" stroke-linecap="round" stroke-width="3.8" d="M16.5 33Q20 28 23.5 33M40.5 33Q44 28 47.5 33"/>
 </svg>

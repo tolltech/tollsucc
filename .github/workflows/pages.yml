@@ -1,4 +1,4 @@
-name: Publish tollsucc demo
+name: Публикация демо «Лисс»
 
 on:
   push:

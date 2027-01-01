@@ -25,15 +25,16 @@
   --scrim: light-dark(#10182455, #06090d9c);
   --toast: light-dark(#24282d, #424a56);
 
-  /* Мятная пара из палитры Контура. Для кнопок с мелким текстом — более тёмный тон. */
-  --brand: #00bea2;
-  --deep: #004055;
-  --action: light-dark(#00796a, #49cfb6);
-  --action-hover: light-dark(#006557, #6bdfca);
-  --on-action: light-dark(#fff, #0b2926);
-  --accent: light-dark(#006b5d, #74deca);
-  --accent-strong: light-dark(var(--deep), #acf2e4);
-  --accent-edge: light-dark(#009881, #53bba8);
+  /* Оранжевая пара из https://guides.kontur.ru/principles/base/color/ */
+  --orange: #fc7630;
+  --orange-deep: #65182c;
+  --brand: var(--orange);
+  --action: light-dark(var(--orange), #ff8e52);
+  --action-hover: light-dark(#ed6822, #ffa36d);
+  --on-action: #40151f;
+  --accent: light-dark(#963706, #ffae7e);
+  --accent-strong: light-dark(var(--orange-deep), #ffd1b6);
+  --accent-edge: light-dark(#db5b14, #ff9055);
   --art: none;
   --tint: color-mix(in srgb, var(--brand) 11%, var(--surface));
   --selected: color-mix(in srgb, var(--brand) 21%, var(--surface));
@@ -41,6 +42,16 @@
 }
 :root[data-theme="light"] { color-scheme: light }
 :root[data-theme="dark"] { color-scheme: dark }
+:root[data-scheme="mint"] {
+  --brand: #00bea2;
+  --action: light-dark(#00796a, #49cfb6);
+  --action-hover: light-dark(#006557, #6bdfca);
+  --on-action: light-dark(#fff, #0b2926);
+  --accent: light-dark(#006b5d, #74deca);
+  --accent-strong: light-dark(#004055, #acf2e4);
+  --accent-edge: light-dark(#009881, #53bba8);
+  --art: hue-rotate(141deg);
+}
 :root[data-scheme="blue"] {
   --brand: #378bf5;
   --action: light-dark(#1363be, #82bfff);
@@ -49,7 +60,7 @@
   --accent: light-dark(#155399, #a3d0ff);
   --accent-strong: light-dark(#123c76, #cce6ff);
   --accent-edge: light-dark(#337bce, #609adc);
-  --art: hue-rotate(52deg);
+  --art: hue-rotate(194deg);
 }
 :root[data-scheme="violet"] {
   --brand: #9364ff;
@@ -59,5 +70,5 @@
   --accent: light-dark(#5834bb, #c7b1ff);
   --accent-strong: light-dark(#372163, #e1d6ff);
   --accent-edge: light-dark(#7d5ede, #a083fa);
-  --art: hue-rotate(101deg);
+  --art: hue-rotate(238deg);
 }
