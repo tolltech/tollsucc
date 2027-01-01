@@ -1,0 +1,63 @@
+/* Системный режим работает до первого кадра. Явный выбор живёт в текущей вкладке. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fff, #16181c);
+  --nav-bg: light-dark(#f1f2f4, #1d2025);
+  --surface: light-dark(#fff, #22262c);
+  --dialog: light-dark(#fff, #2b3037);
+  --soft: light-dark(#f2f3f5, #323740);
+  --hover: light-dark(#e8ebee, #373e46);
+  --ink: light-dark(#202124, #f1f3f5);
+  --secondary: light-dark(#45494f, #dadde1);
+  --muted: light-dark(#5f646d, #b9bfc8);
+  --icon: light-dark(#676d75, #b7bec7);
+  --border: light-dark(#e2e4e7, #393f48);
+  --control: light-dark(#cccfd3, #5f6770);
+  --track: light-dark(#969da5, #676e79);
+  --danger: light-dark(#b32935, #ffa3ac);
+  --danger-bg: light-dark(#fcebee, #532a31);
+  --warning: light-dark(#885006, #ffcb82);
+  --warning-bg: light-dark(#fff3da, #483723);
+  --success: light-dark(#106d48, #8ee3b8);
+  --success-bg: light-dark(#e0f6e8, #214637);
+  --today: light-dark(#af4613, #ffb389);
+  --shadow: 0 15px 60px #10182433;
+  --scrim: light-dark(#10182455, #06090d9c);
+  --toast: light-dark(#24282d, #424a56);
+
+  /* Мятная пара из палитры Контура. Для кнопок с мелким текстом — более тёмный тон. */
+  --brand: #00bea2;
+  --deep: #004055;
+  --action: light-dark(#00796a, #49cfb6);
+  --action-hover: light-dark(#006557, #6bdfca);
+  --on-action: light-dark(#fff, #0b2926);
+  --accent: light-dark(#006b5d, #74deca);
+  --accent-strong: light-dark(var(--deep), #acf2e4);
+  --accent-edge: light-dark(#009881, #53bba8);
+  --art: none;
+  --tint: color-mix(in srgb, var(--brand) 11%, var(--surface));
+  --selected: color-mix(in srgb, var(--brand) 21%, var(--surface));
+  --preview: color-mix(in srgb, var(--brand) 6%, var(--surface));
+}
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+:root[data-scheme="blue"] {
+  --brand: #378bf5;
+  --action: light-dark(#1363be, #82bfff);
+  --action-hover: light-dark(#0d519e, #a5d2ff);
+  --on-action: light-dark(#fff, #092b4d);
+  --accent: light-dark(#155399, #a3d0ff);
+  --accent-strong: light-dark(#123c76, #cce6ff);
+  --accent-edge: light-dark(#337bce, #609adc);
+  --art: hue-rotate(52deg);
+}
+:root[data-scheme="violet"] {
+  --brand: #9364ff;
+  --action: light-dark(#6344d0, #b097ff);
+  --action-hover: light-dark(#5033b8, #c8b7ff);
+  --on-action: light-dark(#fff, #201342);
+  --accent: light-dark(#5834bb, #c7b1ff);
+  --accent-strong: light-dark(#372163, #e1d6ff);
+  --accent-edge: light-dark(#7d5ede, #a083fa);
+  --art: hue-rotate(101deg);
+}

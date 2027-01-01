@@ -2,6 +2,7 @@ const app = document.querySelector('#app');
 const dialog = document.querySelector('#modal');
 const notice = document.querySelector('#notification');
 const compact = window.matchMedia('(max-width: 820px)');
+const wide = window.matchMedia('(min-width: 1101px)');
 let state = initialState();
 let noticeTimer;
 let draft;
@@ -23,9 +24,14 @@ function options(action, labels, selected) {
     choice(action, v, label, String(selected) === v)).join('')}</div>`;
 }
 function modal(title, content, footer = '') {
+  const changed = dialog.querySelector('#modal-title')?.textContent !== title;
   dialog.innerHTML = `<div class="modal-head"><h2 id="modal-title">${title}</h2>${round('close','x','Закрыть')}</div>
     <div class="modal-content">${content}</div>${footer ? `<div class="modal-foot">${footer}</div>` : ''}`;
   if (!dialog.open) dialog.showModal();
+  else if (changed) {
+    dialog.scrollTop = 0;
+    dialog.querySelector('[data-do="close"]').focus({ preventScroll: true });
+  }
 }
 function toast(message, action, label, value = '') {
   clearTimeout(noticeTimer);
@@ -47,17 +53,18 @@ function logo() {
 function navigation() {
   function nav(key) {
     const [label, glyph] = pages[key];
-    return button('go', `${icon(glyph,20)}${label}${key === 'review' ? `<b>${state.queue.length}</b>` : ''}`,
-      'nav-item', key, state.page === key ? 'aria-current="page"' : '');
+    return button('go', `${icon(glyph,20)}<span>${label}</span>${key === 'review' ? `<b>${state.queue.length}</b>` : ''}`,
+      'nav-item', key, `aria-label="${label}" title="${label}" ${state.page === key ? 'aria-current="page"' : ''}`);
   }
   return `<nav aria-label="Основное меню">${nav('review')}${nav('history')}
-    <div class="nav-title">Настройки</div>${nav('connections')}${nav('rules')}${nav('calendar')}</nav>
+    ${button('feedback',icon('messages-square',20)+'<span>Обратная связь</span>', 'nav-item','','aria-label="Обратная связь" title="Обратная связь"')}
+    <div class="nav-divider"></div>${nav('models')}${nav('connections')}${nav('rules')}${nav('calendar')}</nav>
     <div class="nav-bottom">
       <section class="demo-card">
         <img src="assets/flight.svg" alt="" width="196" height="78">
         <strong>Демо-режим</strong>
         <p>Данные вымышлены. Изменения не сохраняются.</p>
-        ${button('reset', icon('rotate-ccw',15) + 'Сбросить демо','text')}
+        ${button('reset', icon('rotate-ccw',16) + '<span>Сбросить демо</span>','text','','title="Сбросить демо" aria-label="Сбросить демо"')}
       </section>
       ${nav('about')}
     </div>`;
@@ -65,9 +72,48 @@ function navigation() {
 function header() {
   return `<header><h1>${pages[state.page][0]}</h1>
     <div class="header-right">
+      <span class="ai compact-demo">Демо</span>
       <span class="today">${icon('calendar-days',17)}Пн, 11 января</span>
+      ${button('appearance',icon('palette',18)+'<span>Оформление</span>','btn help','','aria-label="Оформление" title="Оформление"')}
       ${button('help',icon('circle-help',18) + '<span>Как это работает</span>','btn help','','aria-label="Как это работает"')}
     </div></header>`;
+}
+function syncPanel() {
+  app.classList.toggle('collapsed',state.collapsed);
+  const control = app.querySelector('[data-do="collapse"]');
+  control.setAttribute('aria-expanded',String(!state.collapsed));
+  const label = (state.collapsed ? 'Развернуть' : 'Свернуть') + ' панель (Ctrl+B)';
+  control.title = label;
+  control.setAttribute('aria-label',label);
+  control.innerHTML = icon(state.collapsed ? 'panel-left-open' : 'panel-left-close');
+}
+function setAppearance() {
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.dataset.scheme = state.scheme;
+}
+function appearance() {
+  const group = (key, title, labels) => `<h3>${title}</h3>
+    <div class="switcher" role="group" aria-label="${title}">
+      ${Object.entries(labels).map(([v,label]) => {
+        const selected = state[key] === v;
+        const mark = key === 'theme' ? icon({light:'sun',system:'monitor',dark:'moon'}[v],20) :
+          `<span class="swatch ${v}">${selected ? icon('check',15) : ''}</span>`;
+        return button(key,mark + label,'choice',v,`aria-pressed="${selected}" tabindex="${selected ? 0 : -1}"`);
+      }).join('')}
+    </div>`;
+  modal('Оформление',`
+    ${group('theme','Тема',{light:'Светлая',system:'Системная',dark:'Тёмная'})}
+    ${group('scheme','Цветовая схема',{mint:'Мятная',blue:'Синяя',violet:'Фиолетовая'})}
+    <p>Системная тема следует настройкам устройства. В демо выбор действует до перезагрузки страницы.</p>`,
+    button('close','Готово','btn primary'));
+}
+function feedback() {
+  const email = 'alexandrovpe@gmail.com';
+  modal('Обратная связь',`
+    <p>Расскажите, чего вам не хватило в tollsucc или с какой проблемой вы столкнулись.</p>
+    <div class="address callout">${email}</div>
+    <p>Откроется почтовое приложение с адресом и темой. Переписка, задачи и настройки не прикладываются. Вы сами пишете и отправляете письмо.</p>`,
+    button('close','Закрыть') + `<a class="btn primary" href="mailto:${email}?subject=${encodeURIComponent('Отзыв о tollsucc')}">Написать письмо ${icon('arrow-up-right',17)}</a>`);
 }
 function dayLabel(day) {
   return ({ 0: 'Без срока', 11: 'Сегодня', 12: 'Завтра' })[day] || day + ' января';
@@ -230,12 +276,16 @@ function recordModal(id) {
     ${blocked ? `<p class="warning">${blocked}</p>` : ''}`, action || button('close','Понятно'));
 }
 function render() {
-  const views = { review, history: historyView, connections, rules, calendar, about };
+  const views = { review, history: historyView, connections, rules, calendar, about, models: modelList };
+  setAppearance();
   document.title = pages[state.page][0] + ' · tollsucc · Демо';
-  app.innerHTML = `<aside>${logo()}${navigation()}</aside>
+  app.innerHTML = `<aside><div class="row brand-row">${logo()}
+      ${button('collapse','','round','','aria-keyshortcuts="Control+b"')}
+      </div>${navigation()}</aside>
     <div class="mobile-head">${round('menu','menu','Открыть меню')}${logo()}
       ${button('help','Демо','ai')}</div>
     <main>${header()}${views[state.page]()}</main>`;
+  syncPanel();
 }
 function help() {
   modal('Как работает tollsucc', `<p>tollsucc находит ваши обещания в переписке и предлагает задачи для Todoist.</p>
@@ -247,6 +297,13 @@ function help() {
 }
 function act(action, key) {
   switch (action) {
+    case 'collapse': state.collapsed = !state.collapsed; return syncPanel();
+    case 'appearance': return appearance();
+    case 'feedback': return feedback();
+    case 'theme': case 'scheme':
+      state[action] = key;
+      setAppearance();
+      return appearance();
     case 'menu': return modal('Меню',navigation());
     case 'go': return navigate(key);
     case 'help': return help();
@@ -293,7 +350,7 @@ function act(action, key) {
       toast('Добавлено в демо Todoist');
       break;
     }
-    default: return settingAction(action,key);
+    default: return action.startsWith('model-') ? modelAction(action,key) : settingAction(action,key);
   }
   render();
 }
@@ -317,6 +374,19 @@ dialog.addEventListener('click', e => {
   if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom) dialog.close();
 });
 document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.code === 'KeyB' && !e.altKey && !e.metaKey && !dialog.open && wide.matches) {
+    e.preventDefault();
+    if (!e.repeat) act('collapse');
+  }
+  const switcher = e.target.closest('.switcher');
+  if (switcher && ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+    e.preventDefault();
+    const items = [...switcher.querySelectorAll('button')];
+    const step = e.key === 'ArrowLeft' ? -1 : 1;
+    const index = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 :
+      (items.indexOf(e.target) + step + items.length) % items.length;
+    items[index].focus();
+  }
   if (e.key === 'Escape' && !dialog.open && compact.matches && state.detail) act('back');
 });
 compact.addEventListener('change',render);

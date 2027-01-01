@@ -53,9 +53,6 @@ function disconnect(id) {
     Object.assign(state.rules[id+i], { enabled: false, provider: 0, background: false, auto: false });
   });
 }
-function mode(provider) {
-  return provider === 0 ? 0 : provider < 3 ? 1 : 2;
-}
 function rules() {
   const id = state.ruleSource;
   const active = state.services[id] === 'active';
@@ -65,7 +62,7 @@ function rules() {
     if (!rule.enabled) return '';
     return button('rule',`${icon(id,23)}<span class="grow"><strong>${name}</strong>
       <small>${modes[mode(rule.provider)]} · ${rule.background ? 'В фоне' : 'Вручную'} · ${rule.auto ? 'Автодобавление' : 'С проверкой'}</small>
-      <small>Todoist / ${projects[rule.project]}</small></span>${icon('chevron-right')}`,'record',key);
+      <small>${rule.provider ? modelCatalog[rule.provider].name + ' → ' : ''}Todoist / ${projects[rule.project]}</small></span>${icon('chevron-right')}`,'record',key);
   }).join('');
   return `<p class="lead">Настройте, как разбирать новые сообщения. Задачи на проверке сохранят свои параметры.</p>
     ${options('source-rules', sources,id)}
@@ -79,11 +76,11 @@ let pendingRule;
 function ruleModal() {
   const r = pendingRule;
   const model = mode(r.provider);
-  const variants = model === 1 ? { 1: providers[1], 2: providers[2] } : { 3: providers[3], 4: providers[4] };
   modal(r.name, `<div class="edit-form">
     <h3>Способ анализа</h3>${options('mode',modes,model)}
-    ${model ? `<h3>Где обрабатывать сообщения</h3>${options('provider',variants,r.provider)}
-      ${toggle('rule-toggle','background','Фоновый анализ',r.background,'Разбирать новые сообщения автоматически.')}
+    ${model ? `${modelChoices(r.provider,'provider')}${modelWarning(r.provider)}
+      ${modelCatalog[r.provider].manual ? '<p>По личной подписке доступен только разбор по запросу.</p>' :
+        toggle('rule-toggle','background','Фоновый анализ',r.background,'Разбирать новые сообщения автоматически.')}
       ${toggle('rule-toggle','auto','Автодобавление',r.auto,'Только для однозначных обещаний.')}` :
       '<p>Задачи можно создать вручную. Текст сообщений остаётся в приложении.</p>'}
     <h3>Новые задачи в Todoist</h3>${options('rule-project',projects,r.project)}
@@ -91,12 +88,12 @@ function ruleModal() {
   </div>`,button('close','Отмена') + button('rule-next',model ? 'Проверить доступ' : 'Применить','btn primary'));
 }
 function consentText(name, rule) {
-  const external = mode(rule.provider) === 2;
-  return `<strong>${name} → ${providers[rule.provider]}</strong>
+  const m = modelCatalog[rule.provider];
+  return `<strong>${name} → ${m.name} · ${m.provider}</strong>
     <p>Модель получит текст выбранных сообщений, авторство и время, для писем также тему. Вложения и расписание исключены.</p>
-    <div class="callout ${external ? 'attention' : ''}">${external ?
-      'Текст выйдет за пределы устройства или компании. Возможны расходы по тарифу провайдера.' :
-      'Анализ внутри устройства или компании. Автоматический переход на внешний сервис запрещён.'}</div>
+    ${modelWarning(rule.provider)}
+    <p>${m.mode === 2 ? 'Возможны расходы по тарифу провайдера.' :
+      'Автоматический переход на внешний сервис запрещён.'}</p>
     <p>${rule.background ? 'Разбор в фоне' : 'Разбор по запросу'}. ${rule.auto ? 'Ясные обещания добавляются автоматически.' : 'Каждая задача требует проверки.'}</p>
     <p>Разрешение действует до отзыва. В демо нет отправки и списаний.</p>`;
 }
@@ -163,10 +160,10 @@ function tour(step) {
      <h3>Что читать</h3>${options('tour-topic',folders[t.source],t.topic)}
      <p>Пример подключения в режиме чтения. Вход в аккаунт не требуется.</p>`,
     `<h3>Анализ · ${name}</h3>${options('tour-mode',modes,mode(t.provider))}
-     ${t.provider ? consentText(name,t) : '<p>Задачи создаются вручную. Модель не получает сообщения.</p>'}`,
+     ${t.provider ? modelChoices(t.provider,'tour-provider') + consentText(name,t) : '<p>Задачи создаются вручную. Модель не получает сообщения.</p>'}`,
     `<h3>Куда добавлять задачи</h3>${options('tour-project',projects,t.project)}
      <p>Todoist · Илья Соколов · Самара, UTC+4</p>
-     <div class="callout">${sources[t.source]} · ${name} → ${modes[mode(t.provider)]} → Проверка → ${projects[t.project]}</div>
+     <div class="callout">${sources[t.source]} · ${name} → ${t.provider ? modelCatalog[t.provider].name : modes[0]} → Проверка → ${projects[t.project]}</div>
      <p>Мастер включит ${sources[t.source]} и Todoist в демо и применит правило к новым сообщениям выбранной подписки. Текущая очередь останется прежней.</p>`,
   ];
   modal('Настройка · ' + (step+1) + ' из 3', `<div class="edit-form">${content[step]}</div>`,
@@ -201,11 +198,8 @@ function settingAction(action, key) {
     case 'rule':
       pendingRule = { ...state.rules[key], key, name: folders[state.ruleSource][key.slice(-1)] };
       return ruleModal();
-    case 'mode':
-      pendingRule.provider = [0,1,3][key];
-      if (!pendingRule.provider) Object.assign(pendingRule,{background:false,auto:false});
-      return ruleModal();
-    case 'provider': pendingRule.provider = Number(key); return ruleModal();
+    case 'mode': selectMode(pendingRule,key); return ruleModal();
+    case 'provider': selectModel(pendingRule,Number(key)); return ruleModal();
     case 'rule-project': pendingRule.project = Number(key); return ruleModal();
     case 'rule-toggle': pendingRule[key] = !pendingRule[key]; return ruleModal();
     case 'rule-back': return ruleModal();
@@ -238,7 +232,8 @@ function settingAction(action, key) {
     case 'tour': state.tour = initialState().tour; return tour(0);
     case 'tour-source': t.source = key; t.topic = 0; t.provider = 0; return tour(0);
     case 'tour-topic': t.topic = Number(key); t.provider = 0; return tour(0);
-    case 'tour-mode': t.provider = [0,1,3][key]; return tour(1);
+    case 'tour-mode': selectMode(t,key); return tour(1);
+    case 'tour-provider': selectModel(t,Number(key)); return tour(1);
     case 'tour-project': t.project = Number(key); return tour(2);
     case 'tour-step': return tour(Number(key));
     case 'tour-done':

@@ -2,6 +2,7 @@
 const pages = {
   review: ['На проверке', 'inbox'],
   history: ['История', 'history'],
+  models: ['Модели', 'bot'],
   connections: ['Подключения', 'plug'],
   rules: ['Правила', 'sliders-horizontal'],
   calendar: ['Занятость', 'calendar-days'],
@@ -16,7 +17,6 @@ const folders = {
 };
 const projects = ['Входящие', 'Работа', 'Личное'];
 const modes = ['Без ИИ', 'Внутренняя модель', 'Внешняя модель'];
-const providers = ['Ручной режим', 'На устройстве', 'Сервер компании', 'ChatGPT', 'API OpenAI'];
 const calendarSources = ['Exchange Server', 'Календарь на Mac', 'Импорт'];
 const dates = {
   0: 'Без срока', 11: 'Сегодня, 11 января', 12: 'Завтра, 12 января',
@@ -83,6 +83,8 @@ function initialState() {
     });
   }
   return {
+    theme: 'system', scheme: 'mint', collapsed: false,
+    modelIds: [1, 2, 3, 4], modelFilter: 'all', preferred: 1,
     page: 'review', filter: 'all', sort: 'new', current: 'draft', detail: false,
     queue: examples.map(item => ({ ...item, project: 0, edited: false })),
     historyFilter: 'all',

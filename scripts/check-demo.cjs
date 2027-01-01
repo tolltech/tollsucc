@@ -49,8 +49,118 @@ async function check(browser) {
     requests.length = 0;
   }
 
+  async function checkAppearance() {
+    const root = page.locator('html');
+    const panel = page.getByRole('button', { name: /панель \(Ctrl\+B\)/ });
+    const open = page.getByRole('button', { name: 'Оформление' });
+    const background = () => root.evaluate(el => getComputedStyle(el).backgroundColor);
+    const action = () => page.locator('[data-do="add"]').evaluate(el => getComputedStyle(el).backgroundColor);
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+    const light = await background();
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await background();
+    assert.notEqual(dark, light);
+    await open.click();
+    for (const theme of ['system', 'dark', 'light']) {
+      await click('theme', theme);
+      const colorSet = new Set();
+      for (const scheme of ['mint', 'blue', 'violet']) {
+        await click('scheme', scheme);
+        assert.equal(await root.getAttribute('data-scheme'), scheme);
+        assert.equal(await background(), theme === 'light' ? light : dark);
+        colorSet.add(await action());
+      }
+      assert.equal(colorSet.size, 3);
+    }
+    assert.equal(await second.locator('html').getAttribute('data-scheme'), 'mint');
+    await page.getByRole('button', { name: 'Светлая', exact: true }).focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    assert.equal(await root.getAttribute('data-theme'), 'system');
+    await page.keyboard.press('Escape');
+    assert(await open.evaluate(el => document.activeElement === el));
+    await page.keyboard.press('Control+b');
+    assert.equal(await panel.getAttribute('aria-expanded'), 'false');
+    await click('collapse');
+    assert.equal(await panel.getAttribute('aria-expanded'), 'true');
+    await click('reset');
+    assert.equal(await root.getAttribute('data-scheme'), 'mint');
+    await click('hide');
+  }
+
+  async function checkFeedback() {
+    await click('feedback');
+    const mail = page.getByRole('link', { name: 'Написать письмо' });
+    // Проверяем переход, не открывая реальное почтовое приложение.
+    const href = await mail.evaluate(el => {
+      let destination;
+      el.addEventListener('click', event => {
+        event.preventDefault();
+        destination = el.href;
+      }, { once: true });
+      el.click();
+      return destination;
+    });
+    const target = new URL(href);
+    assert.equal(target.protocol, 'mailto:');
+    assert.equal(target.pathname, 'alexandrovpe@gmail.com');
+    assert.deepEqual([...target.searchParams], [['subject', 'Отзыв о tollsucc']]);
+    await click('close');
+  }
+
+  async function checkModels() {
+    await click('go', 'connections');
+    await click('connection', 'mail');
+    await click('subscription', 'mail2');
+    await click('source-rules', 'mail');
+    const before = await page.locator('.rule-list').innerText();
+    assert(before.includes('Без ИИ'));
+    await click('go', 'models');
+    const rows = page.locator('.catalog .model-row');
+    assert.equal(await rows.count(), 4);
+    await click('model-filter', 1);
+    assert.equal(await rows.count(), 2);
+    await expect('Внутренняя', '.model-rows');
+    await click('model-filter', 2);
+    await expect('Внешняя', '.model-rows');
+    await click('model-filter', 'all');
+    await click('model-add');
+    await click('model-preview', 6);
+    await expect('В облаке OpenAI', 'dialog');
+    await click('model-confirm', 6);
+    assert.equal(await rows.count(), 5);
+    await click('model-info', 6);
+    await click('model-prefer', 6);
+    await expect('По умолчанию', '[data-do="model-info"][value="6"]');
+    await click('go', 'rules');
+    assert.equal(await page.locator('.rule-list').innerText(), before);
+    await click('rule', 'mail2');
+    await click('mode', 2);
+    await expect('Быстрый разбор', '[data-do="provider"][aria-pressed="true"]');
+    await expect('пределы устройства', 'dialog');
+    await click('provider', 3);
+    assert.equal(await page.locator('dialog [value="background"]').count(), 0);
+    await click('rule-next');
+    await click('close');
+    assert.equal(await page.locator('.rule-list').innerText(), before);
+    await click('help');
+    await click('tour');
+    await click('tour-step', 1);
+    await expect('Без ИИ', '[data-do="tour-mode"][aria-pressed="true"]');
+    await click('tour-mode', 2);
+    await expect('Быстрый разбор', '[data-do="tour-provider"][aria-pressed="true"]');
+    await click('tour-provider', 4);
+    await expect('пределы устройства', 'dialog');
+    await click('close');
+    await click('reset');
+    await click('hide');
+  }
+
   await start();
   await second.goto(url);
+  await checkAppearance();
+  await checkFeedback();
+  await checkModels();
   await expect('Четверг, 14 января');
   await click('thread');
   await click('close');
@@ -171,15 +281,21 @@ async function check(browser) {
   await click('reset');
   for (let i = 0; i < 5; i++) await click('add');
   await expect('Всё проверено');
+  await click('appearance');
+  await click('theme', 'light');
+  await click('scheme', 'blue');
+  await click('close');
   await checkStorage(page);
   await checkStorage(second);
   assert.deepEqual(requests, []);
 
   await page.reload();
   await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'system');
+  assert.equal(await page.locator('html').getAttribute('data-scheme'), 'mint');
   assert.equal(await page.locator('.item').count(), 5);
   requests.length = 0;
-  for (const width of [1440, 1280, 1171, 1101, 1050, 821, 820, 621, 431, 390, 360, 320, 375]) {
+  for (const width of [1440, 1280, 1171, 1101, 1050, 821, 820, 736, 621, 431, 390, 360, 320, 375]) {
     await page.setViewportSize({ width, height: 760 });
     await checkLayout();
   }
@@ -191,9 +307,18 @@ async function check(browser) {
   await click('apply');
   await click('add');
   await click('hide');
-  for (const section of ['history', 'connections', 'rules', 'calendar', 'about', 'review']) {
+  await click('appearance');
+  await click('scheme', 'violet');
+  await click('close');
+  await click('menu');
+  await checkFeedback();
+  for (const section of ['history', 'connections', 'models', 'rules', 'calendar', 'about', 'review']) {
     await click('menu');
     await click('go', section);
+    if (section === 'models') {
+      await click('model-info', 1);
+      await click('close');
+    }
     if (section === 'rules') {
       await click('source-rules', 'mm');
       await click('rule', 'mm0');
